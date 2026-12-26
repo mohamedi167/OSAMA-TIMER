@@ -1,0 +1,6 @@
+{
+  "name": "ساعة الأذان",
+  "description": "ساعة فليب كلاسيكية أنيقة تعرض الساعات والدقائق والثواني مع مواقيت الصلاة والأذان التلقائي",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

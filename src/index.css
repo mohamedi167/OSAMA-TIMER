@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme {
+  --font-clock: "Barlow Condensed", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #000000;
+    color: #f0f0f0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Flip clock 3D split-flap card perspective & animation */
+.flip-perspective {
+  perspective: 1400px;
+}
+
+.flip-num {
+  font-family: var(--font-clock);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  user-select: none;
+}
+
+@keyframes flapFoldDown {
+  0% {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+  100% {
+    transform: rotateX(-90deg);
+    filter: brightness(0.42);
+  }
+}
+
+@keyframes flapUnfoldDown {
+  0% {
+    transform: rotateX(90deg);
+    filter: brightness(0.45);
+  }
+  100% {
+    transform: rotateX(0deg);
+    filter: brightness(1);
+  }
+}
+
+.animate-flap-top {
+  transform-origin: bottom center;
+  backface-visibility: hidden;
+  animation: flapFoldDown 260ms cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.animate-flap-bottom {
+  transform-origin: top center;
+  backface-visibility: hidden;
+  animation: flapUnfoldDown 280ms 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Ambient subtle pulse for live Adhan equalizer bars */
+@keyframes adhanBar {
+  0%, 100% {
+    transform: scaleY(0.25);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-adhan-bar {
+  transform-origin: center bottom;
+  animation: adhanBar 1.2s ease-in-out infinite;
+}
+
+/* Subtle warm amber glow inspired by desk lamp ambience */
+.ambience-amber {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 42%, rgba(196, 108, 22, 0.22) 0%, rgba(120, 54, 8, 0.1) 42%, rgba(9, 6, 3, 1) 82%),
+    #090603;
+}
+
+.ambience-classic {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%, rgba(28, 28, 28, 0.32) 0%, rgba(0, 0, 0, 1) 75%),
+    #000000;
+}
+
+/* Smooth fade-in */
+@keyframes gentleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-gentle-fade {
+  animation: gentleFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom sleek volume slider */
+input[type="range"].clean-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+input[type="range"].clean-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f5f5f5;
+  cursor: pointer;
+  border: 2px solid #141414;
+  transition: transform 150ms ease;
+}
+
+input[type="range"].clean-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].clean-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f5f5f5;
+  cursor: pointer;
+  border: 2px solid #141414;
+}
+
+/* Subtle scrollbar for drawer */
+.drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.drawer-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flap-top,
+  .animate-flap-bottom,
+  .animate-adhan-bar,
+  .animate-gentle-fade {
+    animation: none !important;
+    transition: none !important;
+  }
+}
