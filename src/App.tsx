@@ -10,6 +10,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { AdhanOverlay } from './components/AdhanOverlay';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { AmbientSwitcher } from './components/AmbientSwitcher';
 import { FlipDigitCard } from './components/FlipDigitCard';
 import { PrayerTimeline } from './components/PrayerTimeline';
 import { SettingsDrawer } from './components/SettingsDrawer';
@@ -18,6 +20,7 @@ import {
   clearCustomAudioFile,
   saveCustomAudioFile,
 } from './utils/adhanAudio';
+import { ambientAudio } from './utils/ambientAudio';
 import {
   computePrayerSchedule,
   formatDatesAr,
@@ -54,6 +57,9 @@ const DEFAULT_SETTINGS: ClockSettings = {
   },
   notificationsEnabled: false,
   autoFadeControls: true,
+  ambientSound: 'none',
+  ambientVolume: 0.55,
+  ambientMuted: false,
 };
 
 function loadInitialSettings(): ClockSettings {
@@ -121,10 +127,50 @@ export default function App() {
     }
   }, [settings]);
 
-  // Sync live volume to audio controller
+  // Sync live volume to Adhan audio controller
   useEffect(() => {
     adhanAudio.setVolume(settings.volume);
   }, [settings.volume]);
+
+  // Sync ambient soundscape playback, volume, and mute
+  useEffect(() => {
+    ambientAudio.start(
+      settings.ambientSound,
+      settings.ambientVolume,
+      settings.ambientMuted
+    );
+  }, [settings.ambientSound]);
+
+  useEffect(() => {
+    ambientAudio.setVolume(settings.ambientVolume);
+  }, [settings.ambientVolume]);
+
+  useEffect(() => {
+    ambientAudio.setMuted(settings.ambientMuted);
+  }, [settings.ambientMuted]);
+
+  // Duck ambient background sound gently while Adhan is playing
+  useEffect(() => {
+    ambientAudio.setDucked(Boolean(activeAdhan));
+  }, [activeAdhan]);
+
+  // Resume Web Audio on first user interaction after reload if an ambient sound was saved
+  useEffect(() => {
+    const resume = () => ambientAudio.resumeIfNeeded();
+    window.addEventListener('pointerdown', resume, { passive: true });
+    window.addEventListener('keydown', resume, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('keydown', resume);
+    };
+  }, []);
+
+  // Stop ambient audio on unmount
+  useEffect(() => {
+    return () => {
+      ambientAudio.stop();
+    };
+  }, []);
 
   // Accurate second-aligned clock ticker
   useEffect(() => {
@@ -402,13 +448,13 @@ export default function App() {
   const secondsText = formatDigits(pad2(now.getSeconds()), settings.digitStyle);
 
   const isAmber = settings.ambience === 'amber';
+  const isFire = settings.ambientSound === 'fire';
 
   return (
-    <div
-      className={`min-h-screen w-full flex flex-col justify-between transition-colors duration-500 relative overflow-hidden ${
-        isAmber ? 'ambience-amber' : 'ambience-classic'
-      }`}
-    >
+    <div className="min-h-screen w-full flex flex-col justify-between relative overflow-hidden bg-black">
+      {/* Dynamic Atmospheric Background (Rain, Burning Firewood, Falling Snow, Ocean, Night) */}
+      <AmbientBackdrop sound={settings.ambientSound} ambience={settings.ambience} />
+
       {/* Top quiet header bar */}
       <header
         className={`relative z-20 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-5 sm:pt-7 pb-2 flex items-center justify-between gap-4 transition-opacity duration-500 ${
@@ -519,7 +565,7 @@ export default function App() {
       </header>
 
       {/* Center Stage: Authentic Split-Flap Hours · Minutes · Seconds Clock */}
-      <main className="flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-6 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6">
         <div
           dir="ltr"
           aria-live="off"
@@ -532,20 +578,20 @@ export default function App() {
             value={hoursText}
             labelAr="ساعات"
             periodBadge={periodLabel}
-            ambience={settings.ambience}
+            ambience={isFire ? 'amber' : settings.ambience}
             compact={settings.showSeconds}
           />
           <FlipDigitCard
             value={minutesText}
             labelAr="دقائق"
-            ambience={settings.ambience}
+            ambience={isFire ? 'amber' : settings.ambience}
             compact={settings.showSeconds}
           />
           {settings.showSeconds && (
             <FlipDigitCard
               value={secondsText}
               labelAr="ثواني"
-              ambience={settings.ambience}
+              ambience={isFire ? 'amber' : settings.ambience}
               compact
             />
           )}
@@ -554,25 +600,47 @@ export default function App() {
         {/* Mobile-only quiet Hijri date right beneath clock */}
         <p
           className={`sm:hidden mt-4 text-xs text-center ${
-            isAmber ? 'text-amber-100/45' : 'text-neutral-500'
+            isAmber || isFire ? 'text-amber-100/55' : 'text-neutral-500'
           }`}
         >
           {dates.weekday}
           {dates.hijri ? ` · ${dates.hijri}` : ''}
         </p>
+
+        {/* Quick 1-click Ambient Background & Soundscape Selector */}
+        <div
+          className={`mt-5 sm:mt-7 transition-opacity duration-500 ${
+            controlsIdle ? 'opacity-20 hover:opacity-100' : 'opacity-100'
+          }`}
+        >
+          <AmbientSwitcher
+            activeSound={settings.ambientSound}
+            volume={settings.ambientVolume}
+            muted={settings.ambientMuted}
+            onSelect={(id) =>
+              updateSettings({ ambientSound: id, ambientMuted: false })
+            }
+            onVolumeChange={(v) =>
+              updateSettings({ ambientVolume: v, ambientMuted: false })
+            }
+            onToggleMute={() =>
+              updateSettings({ ambientMuted: !settings.ambientMuted })
+            }
+          />
+        </div>
       </main>
 
       {/* Bottom Whisper-Quiet Prayer Times & Countdown Strip */}
       <footer
-        className={`relative z-10 w-full pb-6 sm:pb-9 pt-2 transition-opacity duration-500 ${
-          controlsIdle ? 'opacity-55' : 'opacity-100'
-        }`}
+        className={`relative z-10 w-full pt-1 transition-all duration-500 ${
+          isFire ? 'pb-44 sm:pb-52 lg:pb-56' : 'pb-6 sm:pb-9'
+        } ${controlsIdle ? 'opacity-55' : 'opacity-100'}`}
       >
         <PrayerTimeline
           schedule={schedule}
           is24Hour={settings.is24Hour}
           digitStyle={settings.digitStyle}
-          ambience={settings.ambience}
+          ambience={isFire ? 'amber' : settings.ambience}
           adhanEnabled={settings.adhanEnabled}
           enabledPrayers={settings.enabledPrayers}
           onTogglePrayerAdhan={handleTogglePrayerAdhan}
@@ -580,9 +648,9 @@ export default function App() {
 
         {/* Quiet discrete Gregorian date & test trigger line */}
         <div
-          className={`mt-5 flex items-center justify-center gap-3 text-[11px] transition-opacity duration-500 ${
+          className={`mt-4 flex items-center justify-center gap-3 text-[11px] transition-opacity duration-500 ${
             controlsIdle ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          } ${isAmber ? 'text-amber-100/40' : 'text-neutral-600'}`}
+          } ${isAmber || isFire ? 'text-amber-100/50' : 'text-neutral-500'}`}
         >
           <span>{dates.gregorian}</span>
           <span aria-hidden="true">·</span>

@@ -20,6 +20,8 @@ export type DigitStyle = 'en' | 'ar';
 
 export type AdhanVoiceId = 'makkah' | 'madinah' | 'cairo' | 'aqsa' | 'chime' | 'custom';
 
+export type AmbientSoundId = 'none' | 'rain' | 'fire' | 'snow' | 'ocean' | 'night';
+
 export interface CityPreset {
   id: string;
   nameAr: string;
@@ -50,6 +52,9 @@ export interface ClockSettings {
   enabledPrayers: Record<AdhanPrayerKey, boolean>;
   notificationsEnabled: boolean;
   autoFadeControls: boolean;
+  ambientSound: AmbientSoundId;
+  ambientVolume: number;
+  ambientMuted: boolean;
 }
 
 export interface PrayerScheduleItem {

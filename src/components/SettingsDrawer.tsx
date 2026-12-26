@@ -1,23 +1,31 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   Bell,
+  CloudRain,
+  CloudSnow,
+  Flame,
   LocateFixed,
+  MoonStar,
   Play,
   Search,
   Trash2,
   Upload,
   Volume2,
+  Waves,
   X,
+  XCircle,
 } from 'lucide-react';
 import {
   ADHAN_PRAYER_LABELS,
   ADHAN_VOICES,
+  AMBIENT_SOUNDS,
   CALCULATION_METHODS,
   CITY_PRESETS,
 } from '../data/cities';
 import type {
   AdhanPrayerKey,
   AdhanVoiceId,
+  AmbientSoundId,
   CalculationMethodId,
   ClockSettings,
 } from '../types';
@@ -312,7 +320,93 @@ export function SettingsDrawer({
 
           <hr className="border-white/10" />
 
-          {/* 3. Adhan Audio & Prayers */}
+          {/* 3. Ambient Sounds & Visual Backdrops */}
+          <section className="space-y-3.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-neutral-200">أصوات وأجواء الخلفية</h3>
+              {settings.ambientSound !== 'none' && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate({ ambientMuted: !settings.ambientMuted })}
+                  className="text-xs text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+                >
+                  {settings.ambientMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {AMBIENT_SOUNDS.map((sound) => {
+                const active = settings.ambientSound === sound.id;
+                const Icon =
+                  sound.id === 'rain'
+                    ? CloudRain
+                    : sound.id === 'fire'
+                    ? Flame
+                    : sound.id === 'snow'
+                    ? CloudSnow
+                    : sound.id === 'ocean'
+                    ? Waves
+                    : sound.id === 'night'
+                    ? MoonStar
+                    : XCircle;
+                return (
+                  <button
+                    key={sound.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdate({
+                        ambientSound: sound.id as AmbientSoundId,
+                        ambientMuted: false,
+                      })
+                    }
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-right transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                        : 'bg-[#171717] border-white/5 text-neutral-300 hover:bg-white/5'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold leading-tight">{sound.labelAr}</div>
+                      <div className="text-[10px] text-neutral-500 truncate mt-0.5">
+                        {sound.subtitleAr}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {settings.ambientSound !== 'none' && (
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-xs text-neutral-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Volume2 className="w-3.5 h-3.5" />
+                    مستوى صوت الخلفية
+                  </span>
+                  <span className="tabular-nums">
+                    {settings.ambientMuted ? 'مكتوم' : `${Math.round(settings.ambientVolume * 100)}%`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0.05}
+                  max={1}
+                  step={0.05}
+                  value={settings.ambientVolume}
+                  onChange={(e) =>
+                    onUpdate({ ambientVolume: Number(e.target.value), ambientMuted: false })
+                  }
+                  className="w-full clean-range"
+                />
+              </div>
+            )}
+          </section>
+
+          <hr className="border-white/10" />
+
+          {/* 4. Adhan Audio & Prayers */}
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-neutral-200">الأذان والتنبيهات</h3>

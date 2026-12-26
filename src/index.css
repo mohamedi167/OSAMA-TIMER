@@ -81,6 +81,106 @@
   animation: adhanBar 1.2s ease-in-out infinite;
 }
 
+/* Realistic organic fireplace flicker & breathing glow */
+@keyframes fireRoomFlicker {
+  0% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 0.94;
+    transform: scale(1.03);
+  }
+  34% {
+    opacity: 0.72;
+    transform: scale(0.99);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+  69% {
+    opacity: 0.8;
+    transform: scale(1.01);
+  }
+  84% {
+    opacity: 0.91;
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+}
+
+@keyframes hearthPhotoBreathe {
+  0%, 100% {
+    filter: brightness(0.98) contrast(1.04) saturate(1.05);
+  }
+  25% {
+    filter: brightness(1.08) contrast(1.06) saturate(1.12);
+  }
+  50% {
+    filter: brightness(0.94) contrast(1.03) saturate(1.02);
+  }
+  75% {
+    filter: brightness(1.12) contrast(1.07) saturate(1.16);
+  }
+}
+
+.animate-fire-glow {
+  animation: fireRoomFlicker 2.8s ease-in-out infinite;
+}
+
+.animate-hearth-photo {
+  animation: hearthPhotoBreathe 2.1s ease-in-out infinite;
+}
+
+.hearth-edge-mask {
+  -webkit-mask-image: radial-gradient(ellipse 68% 82% at 50% 78%, #000 50%, rgba(0, 0, 0, 0.72) 70%, transparent 98%);
+  mask-image: radial-gradient(ellipse 68% 82% at 50% 78%, #000 50%, rgba(0, 0, 0, 0.72) 70%, transparent 98%);
+}
+
+/* Slow, tranquil ocean wave swell & moonlit horizon breathing */
+@keyframes oceanSwell {
+  0% {
+    transform: scale(1.04) translate3d(0%, 0%, 0);
+    filter: brightness(0.92) contrast(1.05);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.4%, -1.2%, 0);
+    filter: brightness(1.06) contrast(1.08);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0%, 0%, 0);
+    filter: brightness(0.92) contrast(1.05);
+  }
+}
+
+@keyframes oceanMistDrift {
+  0%, 100% {
+    transform: translateX(-3%);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translateX(3%);
+    opacity: 0.72;
+  }
+}
+
+.animate-ocean-swell {
+  animation: oceanSwell 11s ease-in-out infinite;
+}
+
+.animate-ocean-mist {
+  animation: oceanMistDrift 14s ease-in-out infinite;
+}
+
+.ocean-top-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.32) 22%, rgba(0, 0, 0, 0.85) 48%, #000 68%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.32) 22%, rgba(0, 0, 0, 0.85) 48%, #000 68%);
+}
+
 /* Subtle warm amber glow inspired by desk lamp ambience */
 .ambience-amber {
   background:
@@ -163,7 +263,11 @@ input[type="range"].clean-range::-moz-range-thumb {
   .animate-flap-top,
   .animate-flap-bottom,
   .animate-adhan-bar,
-  .animate-gentle-fade {
+  .animate-gentle-fade,
+  .animate-fire-glow,
+  .animate-hearth-photo,
+  .animate-ocean-swell,
+  .animate-ocean-mist {
     animation: none !important;
     transition: none !important;
   }

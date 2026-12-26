@@ -1,4 +1,10 @@
-import type { AdhanPrayerKey, AdhanVoiceId, CalculationMethodId, CityPreset } from '../types';
+import type {
+  AdhanPrayerKey,
+  AdhanVoiceId,
+  AmbientSoundId,
+  CalculationMethodId,
+  CityPreset,
+} from '../types';
 
 export const CITY_PRESETS: CityPreset[] = [
   { id: 'cairo', nameAr: 'القاهرة', countryAr: 'مصر', lat: 30.0444, lng: 31.2357, method: 'Egyptian' },
@@ -109,4 +115,17 @@ export const FAJR_ADHAN_PHRASES: string[] = [
   'حَيَّ عَلَى الصَّلَاةِ ، حَيَّ عَلَى الْفَلَاحِ',
   'الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ',
   'اللَّهُ أَكْبَرُ ، لَا إِلَهَ إِلَّا اللَّهُ',
+];
+
+export const AMBIENT_SOUNDS: {
+  id: AmbientSoundId;
+  labelAr: string;
+  subtitleAr: string;
+}[] = [
+  { id: 'none', labelAr: 'بدون', subtitleAr: 'خلفية سوداء هادئة' },
+  { id: 'rain', labelAr: 'مطر', subtitleAr: 'قطرات مطر متواصلة' },
+  { id: 'fire', labelAr: 'نار وحطب', subtitleAr: 'خشب مولع وطقطقة دافئة' },
+  { id: 'snow', labelAr: 'ثلج', subtitleAr: 'تساقط ثلج ونسيم شتوي' },
+  { id: 'ocean', labelAr: 'بحر', subtitleAr: 'أمواج هادئة ليلاً' },
+  { id: 'night', labelAr: 'ليل هادئ', subtitleAr: 'نجوم ونسيم المساء' },
 ];
